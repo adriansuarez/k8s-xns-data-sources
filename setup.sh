@@ -51,12 +51,25 @@ kubectl get statefulsets.apps csi-hostpathplugin -o yaml \
     | sed 's/\(--feature-gates=\)/\1CrossNamespaceVolumeDataSource=true,/' \
     | kubectl apply -f -
 
-# Set CSI hostpath as default storage class
-kubectl get storageclasses.storage.k8s.io -o name \
-    | xargs -r kubectl patch -p '{"metadata": {"annotations": {"storageclass.kubernetes.io/is-default-class": "false"}}}'
-kubectl patch storageclass csi-hostpath-sc -p '{"metadata":{"annotations":{"storageclass.kubernetes.io/is-default-class":"true"}}}'
+# Delete default storage class and set CSI hostpath as default
+kubectl get storageclasses -o name | grep -v csi-hostpath-sc | xargs -r kubectl delete
+kubectl patch storageclass csi-hostpath-sc --type=merge --patch-file=/dev/stdin <<EOF
+{
+  "metadata": {
+    "annotations": {
+      "storageclass.kubernetes.io/is-default-class": "true"
+    }
+  }
+}
+EOF
 
 # Set CSI hostpath as default snapshot class
-kubectl get volumesnapshotclasses.snapshot.storage.k8s.io -o name \
-    | xargs -r kubectl patch --type='merge' -p '{"metadata": {"annotations": {"snapshot.storage.kubernetes.io/is-default-class": "false"}}}'
-kubectl patch volumesnapshotclass csi-hostpath-snapclass --type='merge' -p '{"metadata":{"annotations":{"snapshot.storage.kubernetes.io/is-default-class":"true"}}}'
+kubectl patch volumesnapshotclass csi-hostpath-snapclass --type=merge --patch-file=/dev/stdin <<EOF
+{
+  "metadata": {
+    "annotations": {
+      "snapshot.storage.kubernetes.io/is-default-class": "true"
+    }
+  }
+}
+EOF
