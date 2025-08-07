@@ -4,6 +4,7 @@ set -e
 
 kubectl get namespaces target 2>/dev/null || kubectl create namespace target
 
+# Get PV bound to source PVC and set claim ref to target PVC
 pv="$(kubectl -n source get pvc volume -o jsonpath="{.spec.volumeName}")"
 kubectl patch pv "$pv" --type=json --patch-file=/dev/stdin <<EOF
 [{
@@ -18,6 +19,7 @@ kubectl patch pv "$pv" --type=json --patch-file=/dev/stdin <<EOF
 }]
 EOF
 
+# Create the target PVC and a pod that reads the contents of the volume
 kubectl apply -f - <<EOF
 apiVersion: v1
 kind: PersistentVolumeClaim
