@@ -1,6 +1,8 @@
 #!/bin/sh
 
-kubectl create namespace target
+set -e
+
+kubectl get namespaces target 2>/dev/null || kubectl create namespace target
 
 # Create a PVC with a PVC data source from the source namespace, and a pod that
 # lists the content of the volume.

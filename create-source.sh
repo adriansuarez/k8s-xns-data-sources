@@ -1,5 +1,7 @@
 #!/bin/sh
 
+set -e
+
 kubectl create namespace source
 
 # Create source PVC, a pod that populates it with empty files, and a
